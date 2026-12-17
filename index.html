@@ -98,9 +98,11 @@
       .marca small{ display:block; font-family:"Montserrat",sans-serif; font-size:.6rem; font-weight:600; letter-spacing:.48em; text-transform:uppercase; color:var(--dourado); margin-top:6px; }
 
       /* ---------- capa da galeria ---------- */
-      .capa{ position:relative; margin:36px 0 14px; border-radius:24px; overflow:hidden; border:1px solid var(--linha); background:var(--fundo-2); box-shadow:var(--sombra); }
+      .capa{ position:relative; height:min(68vh,580px); margin:36px 0 14px; border-radius:24px; overflow:hidden; border:1px solid var(--linha); background:var(--fundo-2); box-shadow:var(--sombra); }
       .capa::after{ content:""; position:absolute; inset:10px; border:1px solid rgba(232,213,163,.22); border-radius:16px; pointer-events:none; z-index:2; }
-      .capa img.fundo{ width:100%; height:min(68vh,580px); object-fit:cover; filter:brightness(.58) saturate(1.02); }
+      /* Capa sem corte: foto inteira (contain), fundo preenchido pela mesma foto desfocada */
+      .capa img.fundo-blur{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(28px) brightness(.5) saturate(1.05); transform:scale(1.12); }
+      .capa img.fundo{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:saturate(1.02); }
       .capa .sem-foto{ height:360px; background:radial-gradient(120% 150% at 18% 0%, #4a0e1e 0%, var(--fundo-2) 58%), radial-gradient(90% 120% at 88% 100%, rgba(75,90,42,.35) 0%, transparent 55%), var(--fundo-2); }
       .capa .conteudo{ position:absolute; inset:auto 0 0 0; z-index:3; padding:110px 44px 38px; background:linear-gradient(transparent, rgba(9,5,6,.74) 42%, rgba(9,5,6,.95) 78%); text-align:left; }
       .capa .tema{ color:var(--dourado-2); letter-spacing:.42em; text-transform:uppercase; font-size:.68rem; font-weight:600; display:flex; align-items:center; gap:14px; }
@@ -289,7 +291,7 @@
         /* capa da galeria */
         .capa{ margin:22px 0 10px; border-radius:20px; }
         .capa::after{ inset:7px; border-radius:14px; }
-        .capa img.fundo{ height:min(60vh,470px); }
+        .capa{ height:min(60vh,470px); }
         .capa .sem-foto{ height:300px; }
         .capa .conteudo{ padding:84px 20px 24px; }
         .capa .tema{ font-size:.6rem; letter-spacing:.3em; gap:10px; }
@@ -495,7 +497,7 @@
 
         var html = '<div class="wrap">' + topoHTML();
         html += '<section class="capa">';
-        if (capa) html += '<img class="fundo" src="' + esc(capa.url) + '" alt="Foto de capa da galeria ' + esc(g.titulo) + '" />';
+        if (capa) html += '<img class="fundo-blur" src="' + esc(capa.url) + '" alt="" aria-hidden="true" /><img class="fundo" src="' + esc(capa.url) + '" alt="Foto de capa da galeria ' + esc(g.titulo) + '" />';
         else html += '<div class="sem-foto"></div>';
         html += '<div class="conteudo">';
         if (g.tema) html += '<div class="tema">' + esc(g.tema) + "</div>";
