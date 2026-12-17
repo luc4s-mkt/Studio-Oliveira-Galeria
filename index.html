@@ -554,7 +554,7 @@
         var html = '<div class="grade">';
         lista.forEach(function (f, i) {
           html += '<figure class="foto-card" data-idx="' + i + '">' +
-            '<img loading="lazy" src="' + esc(f.url) + '" alt="Foto ' + (i + 1) + " da galeria " + esc(cli.galeria.titulo) + '" />' +
+            '<img loading="lazy" decoding="async" src="' + esc(f.url) + '" onerror="if(!this.dataset.retry){this.dataset.retry=1;var u=this.src;setTimeout(function(){},0);this.src=u+(u.indexOf(\'?\')===-1?\'?\':\'&\')+\'tentativa=2\';}" alt="Foto ' + (i + 1) + " da galeria " + esc(cli.galeria.titulo) + '" />' +
             '<button class="fav-btn' + (cli.favoritos[f.id] ? " ativo" : "") + '" data-fav="' + esc(f.id) + '" aria-label="Favoritar foto ' + (i + 1) + '">' + coracaoSVG() + "</button></figure>";
         });
         html += "</div>";
@@ -586,15 +586,26 @@
         if (el) el.innerHTML = totalFavs() ? "Você favoritou <b>" + totalFavs() + "</b> foto(s)" : "";
       }
 
+      // A coluna url é a versão leve de exibição (grade/capa carregam rápido).
+      // O arquivo ORIGINAL, sem compressão, fica em storage_path no bucket —
+      // é ele que o cliente baixa e vê ampliado.
+      function urlOriginal(foto) {
+        if (foto.storage_path && foto.url && foto.url.indexOf("/mini/") !== -1) {
+          return SB_URL + "/storage/v1/object/public/" + BUCKET + "/" + foto.storage_path;
+        }
+        return foto.url;
+      }
+
       function baixarFoto(foto) {
-        toast("Baixando sua foto…");
-        fetch(foto.url).then(function (r) { return r.blob(); }).then(function (blob) {
+        toast("Baixando sua foto em qualidade original…");
+        var original = urlOriginal(foto);
+        fetch(original).then(function (r) { if (!r.ok) throw new Error("download"); return r.blob(); }).then(function (blob) {
           var a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
           a.download = (cli.galeria ? slugify(cli.galeria.titulo) : "foto") + "-" + (foto.ordem + 1) + ".jpg";
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        }).catch(function () { window.open(foto.url, "_blank"); });
+        }).catch(function () { window.open(original, "_blank"); });
       }
 
       /* ---------- lightbox ---------- */
@@ -614,7 +625,7 @@
         var lista = listaVisivel();
         var f = lista[cli.atual];
         if (!f) { fecharLightbox(); return; }
-        lbImg.src = f.url;
+        lbImg.src = urlOriginal(f);
         document.getElementById("lb-contador").textContent = "Foto " + (cli.atual + 1) + " de " + lista.length;
         atualizarLbFav();
       }
@@ -1122,4 +1133,3 @@
     </script>
   </body>
 </html>
-
